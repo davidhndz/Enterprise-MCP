@@ -1,0 +1,27 @@
+[project]
+name = "enterprise-mcp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "David Hernandez", email = "David.Hernandez@bobrick.net" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "mcp[cli]>=2.2.0",
+    "msal>=1.39.0",
+    "pyjwt[crypto]>=2.14.0",
+    "uvicorn>=0.53.0",
+]
+
+[project.scripts]
+enterprise-mcp = "enterprise_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.13.0",
+]
