@@ -1,7 +1,8 @@
 import os
 import sys
+import argparse
 
-import msal
+from enterprise_mcp.auth.desktop_sign_in import DesktopSignIn, add_sign_in_arguments
 
 from dotenv import load_dotenv
 
@@ -26,31 +27,18 @@ def require_config() -> None:
         sys.exit(1)
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Test Microsoft Entra sign-in with an encrypted local cache.")
+    add_sign_in_arguments(parser)
+    args = parser.parse_args()
     require_config()
-
-    authority = f"https://login.microsoftonline.com/{TENANT_ID}"
-
-    scopes = [f"api://{API_CLIENT_ID}/mcp.access"]
-
-    client = msal.PublicClientApplication(
-        client_id=LOCAL_CLIENT_ID,
-        authority=authority,
-    )
-
-    print("Opening Microsoft Entra sign-in...")
-    print()
-
-    result = client.acquire_token_interactive(
-        scopes=scopes
-    )
-
-    if "access_token" not in result:
-        print("Authentication failed.")
-        print()
-        print(f"Error: {result.get('error')}")
-        print(f"Description: {result.get('error_description')}")
-        print(f"Correlation ID: {result.get('correlation_id')}")
-        sys.exit(1)
+    try:
+        sign_in = DesktopSignIn.from_env()
+        if args.sign_out:
+            sign_in.sign_out()
+            return
+        result = sign_in.acquire(account=args.account, force_login=args.login)
+    except RuntimeError as exc:
+        parser.exit(1, f"Sign-in failed: {exc}\n")
 
     claims = result.get("id_token_claims", {})
 

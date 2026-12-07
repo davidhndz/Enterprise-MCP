@@ -135,13 +135,9 @@ class EntraTokenVerifier(TokenVerifier):
             ValueError,
             TypeError,
             OSError,
-        ):
+        ) as exc:
             logger.warning(
-                "Entra access token validation failed"
+                "Entra access token validation failed (%s)",
+                type(exc).__name__,
             )
             return None
-
-
-
-
-    
